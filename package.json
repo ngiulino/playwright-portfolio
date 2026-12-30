@@ -1,0 +1,22 @@
+{
+  "name": "playwright-portfolio",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "bddgen && playwright test",
+    "typecheck": "tsc",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "report": "node scripts/mark-flaky.mjs && allure awesome ./allure-results --single-file -o allure-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "allure": "^3.34.1",
+    "allure-playwright": "^3.17.0",
+    "playwright-bdd": "^10.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  },
+  "private": true,
+  "license": "MIT"
+}

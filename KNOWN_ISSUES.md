@@ -1,0 +1,43 @@
+# Known issues
+
+## Defects in automationexercise.com
+
+Observed on 2026-12-30.
+
+### CART-1: quantities below 1 are accepted
+
+**Steps**
+
+1. Open `/product_details/1`.
+2. Set Quantity to `-1` (or `0`) and click "Add to cart".
+3. Open `/view_cart`.
+
+**Expected:** the cart holds no line with a quantity below 1 and no negative total.
+
+**Actual:** the site confirms the product was added. The cart shows quantity `-1` with total
+`Rs. -500` (for `0`: quantity `0`, total `Rs. 0`), and "Proceed To Checkout" stays available. The field
+declares `min="1"`, but the button sends the value through JavaScript, which skips that check.
+
+**Test:** `features/cart.feature`, "An invalid quantity never reaches the cart", marked as an expected
+failure on its last assertion only, on all four UI projects. A 503 still fails the test. When the site
+is fixed, the test "passes unexpectedly" and fails the run: remove the marker then.
+
+### CART-2: empty or decimal quantity causes a server error
+
+**Steps**
+
+1. Open `/product_details/1`.
+2. Clear the Quantity field (or type `1.5`) and click "Add to cart".
+
+**Expected:** the value is rejected with a message to the user.
+
+**Actual:** `GET /add_to_cart/1` answers HTTP 500. The page shows no message and nothing is added.
+
+**Test:** none. Observed by hand on Chromium only.
+
+## Test environment limits
+
+### Cloudflare waiting page on API calls
+
+Playwright's request context often receives "One moment, please..." with HTTP 200 instead of JSON.
+Test accounts are therefore created through the UI. The protection is not bypassed.

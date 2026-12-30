@@ -1,0 +1,44 @@
+name: Playwright
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The target is a public third-party site: never run two suites against it at once.
+concurrency:
+  group: playwright-target-site
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run format:check
+      - run: npm run typecheck
+      # GitHub sets CI=true: 2 workers, 2 retries, flaky tests stay listed.
+      - run: npm test
+      - name: Build Allure report
+        if: ${{ !cancelled() }}
+        run: npm run report
+      - name: Upload report and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: |
+            allure-report/
+            test-results/
+          retention-days: 14

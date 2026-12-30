@@ -1,0 +1,5 @@
+package-lock.json
+.features-gen/
+allure-results/
+allure-report/
+test-results/
