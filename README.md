@@ -79,15 +79,15 @@ GitHub Actions runs on every push and pull request to `main`, in three jobs:
 Separate jobs keep the results readable: a blocked API does not hide the UI result, and `unit` still says
 whether the test code is sound when the site is down. `test` and `api` each upload a report.
 
-**Never observed on GitHub Actions** (as of 2026-12-31):
+**What has been observed on GitHub Actions** (up to run of commit `3535e08`, 2026-12-31):
 
-- an `[API BLOCKED]` result, so the red `api` job it should cause has never been seen;
-- a 503 in the `api` job, or a 503 that persisted through the retries;
-- a `[CLEANUP FAILED]` result;
-- any red run.
+- A red run, on `3535e08`. All 9 API tests reported `[API BLOCKED]` on each of 3 attempts, and the account
+  test also reported `[CLEANUP FAILED]`. In the same run `test` had 33 passed, 2 failed and 1 flaky, the
+  failures and the flaky test all on `[SITE 503]`. `unit` passed 8/8.
+- The run before it, on `ce61492`, was green, `api` included. The block is intermittent.
 
-A 503 that passed on retry **has** been observed: one flaky UI test, on a cart call. The uploaded Allure
-reports from CI have not been opened and checked.
+**Not observed so far:** a 503 in the `api` job, a failure caused by a new defect, and a known defect
+"passing unexpectedly". The uploaded Allure reports have not been opened and checked.
 
 ## Setup from scratch
 

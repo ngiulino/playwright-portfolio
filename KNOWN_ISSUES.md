@@ -40,7 +40,7 @@ is fixed, the test "passes unexpectedly" and fails the run: remove the marker th
 ### Anti-bot waiting page on API calls
 
 On 2026-12-30, Playwright's request context often received a page titled "One moment, please..." with
-HTTP 200 instead of JSON. On 2026-12-31 the API tests ran without meeting it.
+HTTP 200 instead of JSON. It did not appear in the runs made early on 2026-12-31, then it did (see below).
 
 **Cause (hypothesis, not confirmed):** the title matches the challenge page of Imunify360 on the origin
 server. This is inferred from the title only: the full body and headers of a blocked response were not
@@ -50,5 +50,6 @@ examined. The `server: cloudflare` header shows a CDN in front of the site, not 
 form. The protection is not bypassed.
 
 The API tests run in their own CI job (`api`), apart from the UI (`test`) and the offline classifier
-tests (`unit`). No block has been observed on GitHub Actions as of 2026-12-31: how `api` behaves there when
-blocked has only been simulated locally.
+tests (`unit`). On GitHub Actions, the run of commit `ce61492` passed `api` 9/9 and the run of `3535e08`
+a few minutes later was blocked on all 9 tests, retries included. Why one runner is blocked and another
+is not is unknown.
