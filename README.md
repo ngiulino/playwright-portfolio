@@ -58,8 +58,8 @@ Playwright tests in `tests/api/`, which is empty for now.
    npx playwright install --with-deps chromium firefox webkit
    ```
 
-   `--with-deps` has not been verified on a clean machine yet: it was only run where the system libraries
-   were already installed. CI has to confirm it.
+   `--with-deps` is verified by CI on a GitHub-hosted Ubuntu 24.04 runner. It has not been tried on a bare
+   Linux install.
 
 4. Run the tests and build the report, then open `allure-report/index.html`:
 
