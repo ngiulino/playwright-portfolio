@@ -26,8 +26,11 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    // API specs are plain Playwright tests and run once, without a browser.
-    { name: 'api', testDir: './tests/api' },
+    // Offline checks of the test code itself. No retries: a failure here is never the site.
+    { name: 'unit', testDir: './tests/unit', retries: 0 },
+    // API specs are plain Playwright tests and run once, without a browser,
+    // one request at a time.
+    { name: 'api', testDir: './tests/api', workers: 1 },
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     { name: 'pixel-8', use: { ...devices['Pixel 8'] } },

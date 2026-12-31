@@ -15,6 +15,21 @@ concurrency:
   group: playwright-target-site
 
 jobs:
+  # Offline: it says whether the test code is sound even when the site is down or blocking.
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test:unit
+
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -29,7 +44,7 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       # GitHub sets CI=true: 2 workers, 2 retries, flaky tests stay listed.
-      - run: npm test
+      - run: npm run test:ui
       - name: Build Allure report
         if: ${{ !cancelled() }}
         run: npm run report
@@ -38,6 +53,34 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-report
+          path: |
+            allure-report/
+            test-results/
+          retention-days: 14
+
+  # Separate job so a blocked API does not hide the UI result. It runs after the UI job,
+  # pass or fail, to keep one suite at a time on the site. A block turns it red.
+  api:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:api
+      - name: Build Allure report
+        if: ${{ !cancelled() }}
+        run: npm run report
+      - name: Upload report and responses
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-report
           path: |
             allure-report/
             test-results/

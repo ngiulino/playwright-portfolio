@@ -14,10 +14,20 @@ UI tests, written in Gherkin with [playwright-bdd](https://github.com/vitalets/p
 | Cart     | Add a product; add it twice; remove it; quantities `-1` and `0` (known defect) |
 | Checkout | Logged-in user places an order; a guest is asked to register or log in         |
 
-That is 9 tests on each of 4 projects, 36 runs in total. The two invalid-quantity tests are expected
+That is 9 UI tests on each of 4 projects, 36 runs in total. The two invalid-quantity tests are expected
 failures (see [Known issues](#known-issues)), so they are counted as passed while the defect exists.
 
-Not covered yet: API tests, payment errors, search, product filters, the contact form. Accessibility,
+API tests, in plain Playwright (`tests/api/`), run once on the `api` project:
+
+| File              | Checks                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------ |
+| `catalog.spec.ts` | Product and brand lists, search, unsupported method, missing search term             |
+| `account.spec.ts` | Login verification errors; account lifecycle: create, verify, read, delete and check |
+
+That is 9 API tests. `tests/unit/` adds 6 offline tests of the response classifier, without network or
+retries, in their own CI job. In total: 51 runs.
+
+Not covered yet: account update, payment errors, search and product filters in the UI, the contact form. Accessibility,
 performance and visual checks are out of scope.
 
 ### Projects
@@ -36,9 +46,25 @@ iOS, device hardware or native apps.
 ### Why BDD only for the UI
 
 The UI scenarios describe user behaviour, so Gherkin lets a reader check what is covered without reading
-code. API tests check status codes, response format and body fields: the reader is a developer, and a
-Gherkin layer would add step definitions to maintain without making the checks clearer. They will be plain
-Playwright tests in `tests/api/`, which is empty for now.
+code. API tests check `responseCode`, messages and data structure: the reader is a developer, and a
+Gherkin layer would add step definitions to maintain without making the checks clearer.
+
+## API results: defect, outage or block
+
+The API answers HTTP 200 for its own errors and labels JSON as `text/html`, so the tests read the body,
+never the status, to decide whether a call succeeded.
+
+| Answer                                                             | Reported as             |
+| ------------------------------------------------------------------ | ----------------------- |
+| Page titled "One moment, please...", or `cf-mitigated: challenge`  | `[API BLOCKED]`, failed |
+| HTTP 503                                                           | `[SITE 503]`, failed    |
+| Anything else that is not JSON, or JSON that differs from expected | Failure to analyse      |
+
+- A block or an outage means **not verified**. It is never skipped, so it turns the CI `api` job red.
+- No attempt is made to get past the protection: no spoofed headers, no borrowed cookies, no other client.
+- The response behind a block, outage or non-JSON answer is attached to the report.
+- The account test uses a new `@example.com` address on every attempt and deletes it in teardown. If the
+  deletion fails, the test fails with `[CLEANUP FAILED]` and the address.
 
 ## Setup from scratch
 
@@ -76,6 +102,9 @@ and deletes it afterwards. The tests need network access to automationexercise.c
 | Command                          | What it does                                     |
 | -------------------------------- | ------------------------------------------------ |
 | `npm test`                       | Generates the BDD specs and runs every project   |
+| `npm run test:api`               | Runs the API tests only, no browser needed       |
+| `npm run test:unit`              | Runs the offline classifier tests                |
+| `npm run test:ui`                | Runs the four UI projects                        |
 | `npm test -- --project=chromium` | Runs one project                                 |
 | `npm run report`                 | Builds `allure-report/index.html` from last runs |
 | `npm run typecheck`              | Type-checks without emitting                     |

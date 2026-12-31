@@ -6,7 +6,10 @@
     "typecheck": "tsc",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "report": "node scripts/mark-flaky.mjs && allure awesome ./allure-results --single-file -o allure-report"
+    "report": "node scripts/mark-flaky.mjs && allure awesome ./allure-results --single-file -o allure-report",
+    "test:ui": "bddgen && playwright test --project=chromium --project=firefox --project=pixel-8 --project=iphone-16",
+    "test:api": "playwright test --project=api",
+    "test:unit": "playwright test --project=unit"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

@@ -37,7 +37,14 @@ is fixed, the test "passes unexpectedly" and fails the run: remove the marker th
 
 ## Test environment limits
 
-### Cloudflare waiting page on API calls
+### Anti-bot waiting page on API calls
 
-Playwright's request context often receives "One moment, please..." with HTTP 200 instead of JSON.
-Test accounts are therefore created through the UI. The protection is not bypassed.
+On 2026-12-30, Playwright's request context often received a page titled "One moment, please..." with
+HTTP 200 instead of JSON. On 2026-12-31 the API tests ran without meeting it.
+
+**Cause (hypothesis, not confirmed):** the title matches the challenge page of Imunify360 on the origin
+server. This is inferred from the title only: the full body and headers of a blocked response were not
+examined. The `server: cloudflare` header shows a CDN in front of the site, not who produced the page.
+
+**Effect:** API tests report `[API BLOCKED]` and fail. UI tests create their accounts through the signup
+form. The protection is not bypassed.
