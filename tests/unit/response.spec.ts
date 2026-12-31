@@ -3,17 +3,17 @@ import { expect, test } from '@playwright/test';
 import { ApiBlockedError, parseApiResponse } from '../../api/response';
 import { SiteUnavailableError } from '../../pages/siteResponse';
 
-const answer = (status: number, text: string) => ({
+const answer = (status: number, text: string, headers: Record<string, string> = {}) => ({
   method: 'GET',
   path: '/api/productsList',
   status,
-  headers: { 'content-type': 'text/html; charset=utf-8' },
+  headers: { 'content-type': 'text/html; charset=utf-8', ...headers },
   text,
 });
 
-function errorFrom(status: number, text: string): Error {
+function errorFrom(status: number, text: string, headers?: Record<string, string>): Error {
   try {
-    parseApiResponse(answer(status, text));
+    parseApiResponse(answer(status, text, headers));
   } catch (error) {
     return error as Error;
   }
@@ -58,4 +58,17 @@ test('truncated or invalid JSON is a failure to analyse', () => {
   for (const text of ['{"responseCode": 200, "products": [{"id": 1', "{'responseCode': 200}"]) {
     expectToAnalyse(errorFrom(200, text), /expected JSON/);
   }
+});
+
+// Same status and body in both tests below: only the header differs.
+const unknownPage = '<!DOCTYPE html><html><head><title>Forbidden</title></head></html>';
+
+test('a 403 marked cf-mitigated is a block', () => {
+  const error = errorFrom(403, unknownPage, { 'cf-mitigated': 'challenge' });
+  expect(error).toBeInstanceOf(ApiBlockedError);
+  expect(error.message).toContain('[API BLOCKED]');
+});
+
+test('a 403 without cf-mitigated and an unknown body is a failure to analyse', () => {
+  expectToAnalyse(errorFrom(403, unknownPage), /expected JSON, got HTTP 403/);
 });

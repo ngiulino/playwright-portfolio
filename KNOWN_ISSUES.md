@@ -48,3 +48,7 @@ examined. The `server: cloudflare` header shows a CDN in front of the site, not 
 
 **Effect:** API tests report `[API BLOCKED]` and fail. UI tests create their accounts through the signup
 form. The protection is not bypassed.
+
+The API tests run in their own CI job (`api`), apart from the UI (`test`) and the offline classifier
+tests (`unit`). No block has been observed on GitHub Actions as of 2026-12-31: how `api` behaves there when
+blocked has only been simulated locally.

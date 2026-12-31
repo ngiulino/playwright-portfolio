@@ -24,8 +24,8 @@ API tests, in plain Playwright (`tests/api/`), run once on the `api` project:
 | `catalog.spec.ts` | Product and brand lists, search, unsupported method, missing search term             |
 | `account.spec.ts` | Login verification errors; account lifecycle: create, verify, read, delete and check |
 
-That is 9 API tests. `tests/unit/` adds 6 offline tests of the response classifier, without network or
-retries, in their own CI job. In total: 51 runs.
+That is 9 API tests. `tests/unit/` adds 8 offline tests of the response classifier, without network or
+retries. In total: 53 runs.
 
 Not covered yet: account update, payment errors, search and product filters in the UI, the contact form. Accessibility,
 performance and visual checks are out of scope.
@@ -65,6 +65,29 @@ never the status, to decide whether a call succeeded.
 - The response behind a block, outage or non-JSON answer is attached to the report.
 - The account test uses a new `@example.com` address on every attempt and deletes it in teardown. If the
   deletion fails, the test fails with `[CLEANUP FAILED]` and the address.
+
+## Continuous integration
+
+GitHub Actions runs on every push and pull request to `main`, in three jobs:
+
+| Job    | Runs                                   | Site    | Retries | When                                   |
+| ------ | -------------------------------------- | ------- | ------- | -------------------------------------- |
+| `unit` | Format check, typecheck, `tests/unit/` | Offline | 0       | At once                                |
+| `test` | The four UI projects                   | Live    | 2       | At once                                |
+| `api`  | `tests/api/`, one request at a time    | Live    | 2       | After `test`, whether it passed or not |
+
+Separate jobs keep the results readable: a blocked API does not hide the UI result, and `unit` still says
+whether the test code is sound when the site is down. `test` and `api` each upload a report.
+
+**Never observed on GitHub Actions** (as of 2026-12-31):
+
+- an `[API BLOCKED]` result, so the red `api` job it should cause has never been seen;
+- a 503 in the `api` job, or a 503 that persisted through the retries;
+- a `[CLEANUP FAILED]` result;
+- any red run.
+
+A 503 that passed on retry **has** been observed: one flaky UI test, on a cart call. The uploaded Allure
+reports from CI have not been opened and checked.
 
 ## Setup from scratch
 
