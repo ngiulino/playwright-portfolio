@@ -42,9 +42,12 @@ is fixed, the test "passes unexpectedly" and fails the run: remove the marker th
 On 2026-12-30, Playwright's request context often received a page titled "One moment, please..." with
 HTTP 200 instead of JSON. It did not appear in the runs made early on 2026-12-31, then it did (see below).
 
-**Cause (hypothesis, not confirmed):** the title matches the challenge page of Imunify360 on the origin
-server. This is inferred from the title only: the full body and headers of a blocked response were not
-examined. The `server: cloudflare` header shows a CDN in front of the site, not who produced the page.
+**Cause (strongly indicated, not confirmed):** Imunify360 on the origin server. The 30 blocked responses
+kept from the CI run of commit `3535e08` all have the title, the `wsidchk` parameter and the challenge path
+that a third-party detector
+([maigret](https://github.com/soxoj/maigret/pull/3459)) lists for Imunify360 WebShield. No response names
+the product, and the site operator has not confirmed it. None carries `cf-mitigated`, so it is not a
+Cloudflare challenge page; `server: cloudflare` shows the CDN in front of the site.
 
 **Effect:** API tests report `[API BLOCKED]` and fail. UI tests create their accounts through the signup
 form. The protection is not bypassed.

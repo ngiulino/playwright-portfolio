@@ -17,7 +17,11 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
   // The target is a public third-party site: keep the load low.
   workers: 2,
-  reporter: [['list'], ['allure-playwright', { resultsDir: 'allure-results' }]],
+  reporter: [
+    ['list'],
+    ['./reporters/passedAfterError.ts'],
+    ['allure-playwright', { resultsDir: 'allure-results' }],
+  ],
   use: {
     baseURL: process.env.BASE_URL ?? 'https://automationexercise.com',
     // The site marks its form controls with data-qa (checked on /login).

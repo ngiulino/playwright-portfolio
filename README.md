@@ -63,8 +63,9 @@ never the status, to decide whether a call succeeded.
 - A block or an outage means **not verified**. It is never skipped, so it turns the CI `api` job red.
 - No attempt is made to get past the protection: no spoofed headers, no borrowed cookies, no other client.
 - The response behind a block, outage or non-JSON answer is attached to the report.
-- The account test uses a new `@example.com` address on every attempt and deletes it in teardown. If the
-  deletion fails, the test fails with `[CLEANUP FAILED]` and the address.
+- Tests that create an account, UI and API, use a new `@example.com` address on every attempt and delete
+  it in teardown. If the deletion fails, the test fails with `[CLEANUP FAILED]` and the address. A UI
+  registration that fails half way is not cleaned up.
 
 ## Continuous integration
 
@@ -149,6 +150,10 @@ Object actions that reach the server must use the same helpers.
 - CI: 2 retries. A test that passes on retry is reported as **flaky**, with the first error as its
   cause (`scripts/mark-flaky.mjs` carries that into Allure).
 - Nothing is suppressed: if the 503 persists through the retries, the test fails.
+- On a known-defect test (CART-1), an outage on the first attempt followed by the expected failure is
+  **not** counted as flaky by Playwright's console summary. The "Passed after an error" list at the end
+  of the log (`reporters/passedAfterError.ts`) shows it with its cause, and so does the Allure report. This
+  hidden case has been verified only with a simulated 503, locally, not in CI.
 
 Retries are there because an outage says nothing about the code under test. The cost is that a green CI
 run can hide an unstable site, so read the flaky count, not only the pass/fail status.

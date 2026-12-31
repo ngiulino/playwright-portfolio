@@ -58,8 +58,18 @@ export const test = base.extend<Fixtures>({
       const user = buildUser();
       await signupPage.register(user);
       await use(user);
-      await signupPage.deleteAccount();
-      await context.close();
+      try {
+        await signupPage.deleteAccount();
+      } catch (error) {
+        throw new Error(
+          `[CLEANUP FAILED] account ${user.email} may still exist: ${String(error)}`,
+          {
+            cause: error,
+          },
+        );
+      } finally {
+        await context.close();
+      }
     },
     // Own time budget: registration must not eat into the test timeout.
     { timeout: 60_000 },
